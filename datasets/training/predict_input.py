@@ -1,5 +1,5 @@
 """
-predict_input.py  
+predict_input.py  (Task 4)
 --------------------------
 Give the TRAINED MODELS a case and let them decide.
 
@@ -8,15 +8,15 @@ trained model files that train_full_model.py saved in datasets/models/:
     best_model.joblib       (Random Forest  - learned from the labels)
     isolation_forest.joblib (Isolation Forest - looks for unusual rows)
 
-Three ways to use it:
-  1) type your own numbers (32 questions)
-  2) try a RANDOM real MALICIOUS case  (a different one each time)
-  3) try a RANDOM real NORMAL case     (a different one each time)
+Menu:
+  1) type values and predict: only the 4 most important numbers are asked; the
+     other 28 are set to typical values
+  2) QUICK CHECK: type only 6 simple numbers
+  3) RANDOM CASE: the script invents the 6 numbers (different every time)
+  4) DEMO: a stored real case (shows the model's answer and whether it was right)
 
-The cases in option 2 and 3 are real cases that the models NEVER trained on.
-They are stored inside this script, so no data file is opened. For these
-cases we know the true answer, so the script also tells you whether the
-model was right or wrong.
+The 4 values in option 1 are the 4 features the trained Random Forest relies on
+most (its own "feature importance" ranking).
 
 Run (after train_full_model.py):  python predict_input.py
 """
@@ -92,6 +92,82 @@ def next_case(kind: str) -> dict:
     return _decks[kind].pop()
 
 
+# Values assumed for everything you do NOT type in the quick check / random case.
+# They are the typical (median) values of the whole dataset, i.e. an ordinary user-day.
+TYPICAL = {
+    "logon_count": 1, "logon_distinct_pcs": 1,
+    "email_count": 9, "email_size": 262066, "email_external": 3, "email_attachments": 9,
+    "email_count_z": 0.25, "email_size_z": 0.04, "email_external_z": -0.07, "email_attachments_z": 0.25,
+    "email_external_7d": 26,
+}
+
+
+def build_quick_case(usb_today, usb_week, files_today, files_week, usb_night_week, logon_night_week) -> dict:
+    """Turn 6 key numbers into a full case. The z-scores for USB and files are worked out by
+    comparing today with the user's own 7-day average; everything else is TYPICAL (or 0)."""
+    case = {"usb_connects": usb_today, "usb_connects_7d": usb_week,        # your 6 numbers first
+            "file_count": files_today, "file_count_7d": files_week,
+            "usb_after_hours_7d": usb_night_week, "logon_after_hours_7d": logon_night_week}
+    for name, today, week in (("usb_connects", usb_today, usb_week), ("file_count", files_today, files_week)):
+        average = week / 7
+        case[name + "_z"] = round((today - average) / max(1.0, average), 2)   # how far today is from this user's usual
+    case.update(TYPICAL)                                                    # then the assumed typical values
+    return case
+
+
+def random_key_numbers() -> tuple:
+    """Invent 6 random key numbers. A random profile is chosen first, so you get a mix of quiet and busy cases."""
+    profile = random.choice(["quiet", "moderate", "heavy"])
+    usb_week, files_week, night = {"quiet": ((0, 3), (0, 6), (0, 1)),
+                                   "moderate": ((4, 15), (5, 20), (0, 3)),
+                                   "heavy": ((16, 40), (16, 45), (0, 6))}[profile]
+    usb_week, files_week = random.randint(*usb_week), random.randint(*files_week)
+    return (profile, random.randint(0, min(10, usb_week)), usb_week,
+            random.randint(0, min(12, files_week)), files_week,
+            random.randint(*night), random.randint(0, 2 if profile != "quiet" else 0))
+
+
+# The 4 features the trained Random Forest relies on most (its own importance ranking), most important first.
+# To ask MORE questions, remove the # in front of the next lines (they are the next most important ones).
+KEY_PARAMETERS = [
+    ("file_count_7d", "files copied/accessed in the LAST 7 DAYS"),
+    ("file_exe_z", "how unusual today's .exe (executable) files are for this user  (about -0.1 to 0 = normal)"),
+    ("usb_connects_7d", "USB drive connections in the LAST 7 DAYS"),
+    ("usb_connects", "USB drive connections TODAY"),
+    # ("logon_distinct_pcs_z", "how unusual the number of different computers used is for this user  (0 = normal)"),
+    # ("file_count_z", "how unusual today's file count is for this user  (0 = normal, 3+ = very unusual)"),
+    # ("file_count", "files copied/accessed TODAY"),
+    # ("usb_connects_z", "how unusual today's USB use is for this user  (0 = normal, 3+ = very unusual)"),
+]
+
+# Typical (median) value of every feature over the whole dataset. Used for everything you do not type.
+MEDIANS = {
+    "logon_count": 1, "logon_after_hours": 0, "logon_weekend": 0, "logon_distinct_pcs": 1,
+    "usb_connects": 0, "usb_after_hours": 0, "file_count": 0, "file_after_hours": 0, "file_exe": 0,
+    "email_count": 9, "email_size": 262066, "email_external": 3, "email_attachments": 9,
+    "logon_count_z": 0, "logon_after_hours_z": 0, "logon_weekend_z": 0, "logon_distinct_pcs_z": 0,
+    "usb_connects_z": 0, "usb_after_hours_z": 0, "file_count_z": 0, "file_after_hours_z": 0, "file_exe_z": 0,
+    "email_count_z": 0.25, "email_size_z": 0.04, "email_external_z": -0.07, "email_attachments_z": 0.25,
+    "usb_connects_7d": 0, "usb_after_hours_7d": 0, "file_count_7d": 0, "file_exe_7d": 0,
+    "logon_after_hours_7d": 0, "email_external_7d": 26,
+}
+
+KEY_NOTE = (f"you typed the {len(KEY_PARAMETERS)} most important values; the other {32 - len(KEY_PARAMETERS)} were set to "
+            "typical values, so this is a quick, rough check.")
+
+
+def ask_key_values() -> dict:
+    """Ask the key questions (Enter = 0), then fill the other features with typical values."""
+    print(f"\n  Answer the {len(KEY_PARAMETERS)} most important questions (press Enter for 0).\n")
+    values = {}
+    for name, question in KEY_PARAMETERS:
+        value = ask_number(name, text_shown=f"{name}  ({question})")
+        values[name] = 0.0 if value is None else value
+    for name, typical in MEDIANS.items():              # all the other features
+        values.setdefault(name, typical)
+    return values
+
+
 def describe(name: str) -> str:
     if name.endswith("_z"):
         base = name[:-2]
@@ -102,10 +178,10 @@ def describe(name: str) -> str:
     return DESCRIPTIONS.get(name, name)
 
 
-def ask_number(name: str) -> float | None:
+def ask_number(name: str, text_shown: str = None) -> float | None:
     """Ask for one value. Enter = 0. Returns None if the user types 'rest'."""
     while True:
-        text = input(f"  {name}  ({describe(name)}) [0]: ").strip().lower()
+        text = input(f"  {text_shown or name + '  (' + describe(name) + ')'} [0]: ").strip().lower()
         if text == "":
             return 0.0
         if text == "rest":
@@ -116,28 +192,24 @@ def ask_number(name: str) -> float | None:
             print("    please type a number, press Enter for 0, or type 'rest' to set all remaining to 0")
 
 
-def ask_all_values(features: list) -> dict:
-    print("\n  Type a number for each question. Press Enter for 0.")
-    print("  Type 'rest' to set ALL remaining questions to 0 and predict.\n")
-    values = {}
-    groups = [
-        ("TODAY'S ACTIVITY", [f for f in features if not f.endswith(("_z", "_7d"))]),
-        ("HOW UNUSUAL TODAY IS FOR THIS USER (z-scores)", [f for f in features if f.endswith("_z")]),
-        ("LAST 7 DAYS", [f for f in features if f.endswith("_7d")]),
-    ]
-    for title, names in groups:
-        print(f"  --- {title} ---")
-        for name in names:
-            value = ask_number(name)
-            if value is None:                     # user typed 'rest'
-                for f in features:
-                    values.setdefault(f, 0.0)
-                return values
-            values[name] = value
-    return values
+def ask_quick_numbers() -> tuple:
+    print("\n  QUICK CHECK: answer 6 questions (Enter = 0). Everything else is filled with typical values.\n")
+    questions = ["USB drive connections TODAY", "USB drive connections in the LAST 7 DAYS",
+                 "files copied/accessed TODAY", "files copied/accessed in the LAST 7 DAYS",
+                 "USB connections OUTSIDE working hours in the last 7 days",
+                 "logons OUTSIDE working hours in the last 7 days"]
+    answers = []
+    for q in questions:
+        value = ask_number(q, text_shown=q)
+        answers.append(0.0 if value is None else value)
+    return tuple(answers)
 
 
-def predict(bundle, iso_bundle, values: dict, actual=None):
+def risk_level(prob: float) -> str:
+    return "HIGH" if prob >= 0.5 else ("RAISED" if prob >= 0.10 else "LOW")
+
+
+def predict(bundle, iso_bundle, values: dict, actual=None, note=None):
     """Send the values to the trained models and print their answers.
     actual (optional) = the true answer of a stored case: 'MALICIOUS' or 'NORMAL'."""
     features = bundle["features"]
@@ -150,6 +222,7 @@ def predict(bundle, iso_bundle, values: dict, actual=None):
     verdict = "MALICIOUS" if prob >= 0.5 else "NORMAL"
     print("\n  ================ MODEL ANSWER ================")
     print(f"  {bundle['name']:<32}: {verdict}   (malicious probability = {prob:.1%})")
+    print(f"  Risk level                      : {risk_level(prob)}   (LOW < 10%, RAISED 10-49%, HIGH 50%+)")
 
     if iso_bundle is not None:
         iso = iso_bundle["model"]
@@ -161,7 +234,13 @@ def predict(bundle, iso_bundle, values: dict, actual=None):
     if actual is not None:
         right = "RIGHT" if verdict == actual else "WRONG"
         print(f"  This case is really            : {actual}   -> Random Forest was {right}")
+    if note:
+        print(f"  Note: {note}")
     print("  ==============================================")
+
+
+QUICK_NOTE = ("only 6 numbers were given and the rest were assumed typical, so this is a rough check. "
+              "The model learned from full user histories, so treat it as an estimate.")
 
 
 def main():
@@ -176,21 +255,27 @@ def main():
     print("Everything is predicted by the trained models. No dataset is read.")
 
     while True:
-        print("\n1) type values and predict   2) random real MALICIOUS case"
-              "   3) random real NORMAL case   q) quit")
+        print("\n1) type values and predict (4 key values)   2) quick check (6 numbers)"
+              "\n3) random case   4) demo with a stored real case   q) quit")
         choice = input("choose> ").strip().lower()
         if choice == "1":
-            predict(bundle, iso_bundle, ask_all_values(features))
+            predict(bundle, iso_bundle, ask_key_values(), note=KEY_NOTE)
         elif choice == "2":
-            print("  A random real MALICIOUS case (changes every time):")
-            predict(bundle, iso_bundle, next_case("malicious"), actual="MALICIOUS")
+            predict(bundle, iso_bundle, build_quick_case(*ask_quick_numbers()), note=QUICK_NOTE)
         elif choice == "3":
-            print("  A random real NORMAL case (changes every time):")
-            predict(bundle, iso_bundle, next_case("normal"), actual="NORMAL")
+            profile, *numbers = random_key_numbers()
+            labels = ["USB today", "USB last 7 days", "files today", "files last 7 days",
+                      "USB after hours (7 days)", "logons after hours (7 days)"]
+            print(f"  Random {profile.upper()} case: " + ", ".join(f"{l}={int(n)}" for l, n in zip(labels, numbers)))
+            predict(bundle, iso_bundle, build_quick_case(*numbers), note=QUICK_NOTE)
+        elif choice == "4":
+            kind = random.choice(["malicious", "normal"])
+            print(f"  A stored real {kind.upper()} case (the models never trained on it):")
+            predict(bundle, iso_bundle, next_case(kind), actual=kind.upper())
         elif choice in ("q", "quit", "exit"):
             break
         else:
-            print("  please type 1, 2, 3 or q")
+            print("  please type 1, 2, 3, 4 or q")
 
 
 if __name__ == "__main__":
