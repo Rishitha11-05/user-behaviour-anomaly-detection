@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | User Behavior Anomaly Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* email box and message box look the same and fill the form width */
+    .contact form { gap: 8px; }
+    .contact label { font-weight: 600; font-size: 17px; margin-top: 6px; }
+    .contact input[type="email"], .contact textarea {
+      width: 100%; box-sizing: border-box; border: 0; background: #fff; color: var(--plum);
+      font: inherit; font-size: 16px; padding: 14px 18px;
+    }
+    .contact input[type="email"] { border-radius: 999px; }
+    .contact textarea { border-radius: 20px; min-height: 140px; resize: vertical; }
+    .contact input.bad, .contact textarea.bad { outline: 3px solid var(--coral); }
+    .contact .send-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="../index.html">User Behavior Anomaly Detection</a>
+  <div class="nav-links">
+    <a class="pill-link" href="../index.html">Home</a>
+    <a class="pill-link" href="about.html">About</a>
+    <a class="pill-link" href="test.html">Test</a>
+    <a class="pill-link is-active" href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<section id="contact" class="contact">
+  <div class="c-copy">
+    <h2>Let&rsquo;s talk</h2>
+    <p>Questions about the project? Write to Rishitha at <a class="mail" href="mailto:rishitha.yachamaneni@gmail.com">rishitha.yachamaneni@gmail.com</a>.</p>
+  </div>
+
+  <form id="contact-form" novalidate>
+    <label for="email">Your email id</label>
+    <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+
+    <label for="msg">Your message</label>
+    <textarea id="msg" rows="5" placeholder="Type your message here"></textarea>
+
+    <div class="send-row">
+      <button type="submit" class="btn coral" id="send">Send message</button>
+      <span class="form-msg" id="form-msg" role="status"></span>
+    </div>
+  </form>
+</section>
+
+<footer>
+  <span class="fb">AI-Based User Behavior Anomaly Detection</span>
+  <span>&copy; 2026 Rishitha</span>
+</footer>
+
+<script>
+  // To receive messages straight in your inbox: create a free form at formspree.io
+  // (sign up with rishitha.yachamaneni@gmail.com) and paste its address here, e.g. 'https://formspree.io/f/abcdwxyz'.
+  // While this is empty, "Send message" opens the visitor's email app with everything filled in.
+  var FORM_URL = '';
+  var TO_EMAIL = 'rishitha.yachamaneni@gmail.com';
+
+  var form = document.getElementById('contact-form');
+  var emailBox = document.getElementById('email');
+  var msgBox = document.getElementById('msg');
+  var note = document.getElementById('form-msg');
+  var sendBtn = document.getElementById('send');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = emailBox.value.trim();
+    var msg = msgBox.value.trim();
+    emailBox.classList.remove('bad'); msgBox.classList.remove('bad');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailBox.classList.add('bad'); note.textContent = 'Please enter a valid email id.'; emailBox.focus(); return;
+    }
+    if (!msg) {
+      msgBox.classList.add('bad'); note.textContent = 'Please type a message.'; msgBox.focus(); return;
+    }
+
+    if (FORM_URL) {
+      sendBtn.disabled = true; note.textContent = 'Sending...';
+      fetch(FORM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: email, message: msg })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('failed');
+        note.textContent = 'Thank you! Your message was sent.';
+        form.reset();
+      }).catch(function () {
+        note.textContent = 'Could not send. Please try again.';
+      }).then(function () { sendBtn.disabled = false; });
+    } else {
+      window.location.href = 'mailto:' + TO_EMAIL +
+        '?subject=' + encodeURIComponent('Project enquiry from ' + email) +
+        '&body=' + encodeURIComponent(msg + '\n\nFrom: ' + email);
+      note.textContent = 'Opening your email app...';
+    }
+  });
+</script>
+</body>
+</html>

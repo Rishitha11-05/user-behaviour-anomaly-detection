@@ -1,0 +1,30 @@
+/* User Behaviour — login + dashboard pages. Uses the colour variables from style.css. */
+.muted { color: var(--plum-soft); }
+.small { font-size: 14px; }
+.error { color: var(--risk-fg); background: var(--risk-bg); padding: 8px 12px; border-radius: 10px; }
+ul.plain { list-style: none; padding: 0; margin: 0 0 16px; }
+ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--peach); }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login-card { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 32px; width: min(380px, 100%); display: grid; gap: 14px; }
+.login-card label { display: grid; gap: 6px; font-weight: 500; }
+.login-card input, .chat-form input { padding: 10px 12px; border: 1px solid var(--lavender); border-radius: 10px; font: inherit; background: var(--cream); }
+
+.dash-top { display: flex; align-items: center; gap: 16px; padding: 18px 32px; background: var(--white); box-shadow: var(--shadow); flex-wrap: wrap; }
+.spacer { flex: 1; }
+.status { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+.status.ok { background: var(--safe-bg); color: var(--safe-fg); }
+.status.warn { background: var(--watch-bg); color: var(--watch-fg); }
+.status.off { background: var(--risk-bg); color: var(--risk-fg); }
+
+.dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+.panel { background: var(--white); border-radius: 28px; box-shadow: var(--shadow); padding: 32px; }
+.panel h2 { margin-top: 0; margin-bottom: 18px; font-size: 26px; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+
+.chat-log { height: 200px; overflow-y: auto; background: var(--cream); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.chat-log p { margin: 0 0 8px; }
+.chat-me { text-align: right; color: var(--terracotta); }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; }

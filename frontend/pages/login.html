@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | User Behaviour</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<main class="login">
+  <form id="login-form" class="login-card" autocomplete="on">
+    <a class="brand" href="../index.html">User Behaviour</a>
+    <h1>Sign in</h1>
+    <p class="muted">Demo access for the project dashboard.</p>
+    <label>Username <input id="user" autocomplete="username" required></label>
+    <label>Password <input id="pass" type="password" autocomplete="current-password" required></label>
+    <p id="msg" class="error" role="alert" hidden>Wrong username or password.</p>
+    <button class="btn coral" type="submit">Sign in</button>
+    <p class="muted small">Demo login: <b>demo</b> / <b>demo123</b></p>
+  </form>
+</main>
+<script src="../js/data.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (UB_AUTH.login(document.getElementById("user").value.trim(), document.getElementById("pass").value)) {
+      window.location.href = "dashboard.html";
+    } else { document.getElementById("msg").hidden = false; }
+  });
+</script>
+</body>
+</html>

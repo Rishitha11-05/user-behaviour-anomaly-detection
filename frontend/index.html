@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Based User Behavior Anomaly Detection</title>
+  <meta name="description" content="A model that checks login sessions and flags the ones that look unusual, so analysts know where to look first.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6c14 0 24 8 24 22 0 16-10 28-24 30C18 56 8 44 8 28 8 14 18 6 32 6z' fill='%233B1F4A'/%3E%3Ccircle cx='32' cy='30' r='10' fill='none' stroke='%23FBF3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='30' r='4' fill='%23FFB48F'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* big numbers stay on one line and fit their card */
+    .estat b { white-space: nowrap; overflow-wrap: normal; font-size: clamp(26px, 2.4vw, 34px); }
+  </style>
+</head>
+<body id="top">
+
+<!-- TOP BAR: ONLY the logo and the 4 page links live here -->
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c14 0 24 8 24 22 0 16-10 28-24 30C18 56 8 44 8 28 8 14 18 6 32 6z" fill="#3B1F4A"/><circle cx="32" cy="30" r="10" fill="none" stroke="#FBF3EE" stroke-width="3"/><circle cx="32" cy="30" r="4" fill="#FFB48F"/></svg>
+    User Behavior Anomaly Detection
+  </a>
+  <div class="nav-links">
+    <a class="pill-link" href="index.html">Home</a>
+    <a class="pill-link" href="pages/about.html">About</a>
+    <a class="pill-link" href="pages/test.html">Test</a>
+    <a class="pill-link" href="pages/contact.html">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO: title, one sentence, two buttons -->
+<header class="hero">
+  <div class="hero-copy">
+    <h1>AI-Based <em>User Behavior Anomaly</em> Detection</h1>
+    <p class="lead">A model that learns how people normally use company systems, and flags the days that don&rsquo;t fit.</p>
+    <div class="hero-actions">
+      <a class="btn" href="pages/test.html">Test a user&rsquo;s day</a>
+      <a class="btn ghost" href="pages/about.html">How it works</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="blob">
+      <svg viewBox="0 0 64 64"><path d="M32 6c14 0 24 8 24 22 0 16-10 28-24 30C18 56 8 44 8 28 8 14 18 6 32 6z" fill="#3B1F4A"/><circle cx="32" cy="30" r="10" fill="none" stroke="#FBF3EE" stroke-width="3"/><circle cx="32" cy="30" r="4" fill="#FFB48F"/></svg>
+    </div>
+    <span class="float-chip risk">Risk</span>
+    <span class="float-chip safe">Safe</span>
+  </div>
+</header>
+
+<main>
+
+<!-- HOW THE DETECTION WORKS -->
+<section id="engine-info" class="section wrap">
+    <div class="engine-section">
+      <div class="engine-copy">
+        <h2>How the detection works</h2>
+        <p>Each login becomes one row of 9 details about the session. From the user&rsquo;s earlier logins, the system also works out 19 more signals, such as the user&rsquo;s usual file count, how far today differs from it, and whether the device or region is new. A Random Forest, which is many decision trees voting together, learns from logins already labelled as normal or anomaly.</p>
+        <p>Five models were trained on 800,000 labelled logins and compared on 200,000 new ones: Random Forest, Gradient Boosting, SVM, KNN and Isolation Forest. Random Forest and Gradient Boosting performed best. Isolation Forest, which learns without labels, was the weakest.</p>
+      </div>
+      <div class="engine-stats">
+        <div class="estat"><b>1,000,000</b><span>login events recorded</span></div>
+        <div class="estat"><b>20,000</b><span>users, about 50 logins each</span></div>
+        <div class="estat"><b>79,736</b><span>events labelled as anomalies (about 8%)</span></div>
+        <div class="estat"><b>365 days</b><span>of activity, January to December 2025</span></div>
+      </div>
+    </div>
+  </section>
+
+<!-- FIND YOUR WAY: tiles are the ONLY place the tile links go -->
+<section id="explore" class="section wrap">
+  <h2>Find your way around</h2>
+  <div class="tiles">
+    <a class="tile" href="pages/about.html"><b>About</b><span>What the project does and who it helps.</span></a>
+    <a class="tile" href="pages/test.html"><b>What you can test</b><span>Try a normal day and an odd day, and read the verdict.</span></a>
+    <a class="tile" href="#engine-info"><b>Detection</b><span>The model behind the score and how well it performs.</span></a>
+  </div>
+
+  <div class="know">
+    <div><b>A flag is a lead</b><p>It does not prove anyone did something wrong. Every alert is for a person to check.</p></div>
+    <div><b>The data is synthetic</b><p>CMU CERT r4.2 is simulated, so real-world results may differ.</p></div>
+    <div><b>Web logs come later</b><p>Website activity is not used yet, so some attacks are still missed.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span class="fb">AI-Based User Behavior Anomaly Detection</span>
+  <span>&copy; 2026 Rishitha</span>
+</footer>
+
+<!-- The home page no longer has the checker, so it needs no scripts -->
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test | User Behavior Anomaly Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* "Name this check" is full width; Analyse and Reset sit on the next row */
+    .label-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .label-row input[type="text"] { flex: 1 1 100%; width: 100%; max-width: none; }
+    .label-row .scenario-title { flex: 1 1 100%; margin: 0 0 -4px; font: 700 22px var(--serif, Georgia, serif); color: var(--plum); }
+  </style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="../index.html">User Behavior Anomaly Detection</a>
+  <div class="nav-links">
+    <a class="pill-link" href="../index.html">Home</a>
+    <a class="pill-link" href="about.html">About</a>
+    <a class="pill-link is-active" href="test.html">Test</a>
+    <a class="pill-link" href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<main>
+<section id="analyze" class="section wrap">
+  <h2>What you can test</h2>
+  <div class="steps">
+    <div class="step"><span class="step-tag">Step 01</span><h3>Enter behaviour</h3><p>Fill in the details of one login session, or start from an example.</p></div>
+    <div class="step"><span class="step-tag">Step 02</span><h3>Get a verdict</h3><p>See a score from 0 to 100 and whether the session looks safe or risky.</p></div>
+    <div class="step"><span class="step-tag">Step 03</span><h3>Compare inputs</h3><p>Try a normal session and an odd one, then compare the results side by side.</p></div>
+  </div>
+
+  <div class="analyzer">
+    <div class="an-head">
+      <div>
+        <h3>Check one session</h3>
+        <p class="muted" style="font-size:16px;margin-top:6px">Pick an example or type your own values, then press Analyse.</p>
+      </div>
+      <span class="engine" id="engine"><i></i><span id="engine-text">Demo scoring engine</span></span>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Examples"></div>
+
+    <form id="analyze-form" class="an-grid" novalidate>
+      <div>
+        <div class="form-groups" id="form-groups"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="label-row">
+          <label class="scenario-title" for="label">Scenario title</label>
+          <input type="text" id="label" maxlength="40" placeholder="Name this scenario (optional)">
+          <button type="button" class="btn" id="analyse">Analyse this session</button>
+          <button type="button" class="btn ghost" id="reset">Reset</button>
+        </div>
+      </div>
+
+      <aside class="result" aria-live="polite" aria-label="Result">
+        <svg class="gauge" viewBox="0 0 240 150" role="img" aria-label="Risk score gauge">
+          <path class="track" d="M20 130 A100 100 0 0 1 220 130"/>
+          <path class="bar" id="g-bar" d="M20 130 A100 100 0 0 1 220 130"/>
+          <text id="g-score" x="120" y="112" text-anchor="middle" font-size="54">–</text>
+          <text x="120" y="140" text-anchor="middle" font-size="14" style="font-family:var(--sans);font-weight:500">out of 100</text>
+        </svg>
+        <div class="verdict"><span class="badge idle" id="verdict">No result yet</span></div>
+        <p class="summary" id="summary"></p>
+        <div class="why">
+          <h4>What drove this score</h4>
+          <ul id="why-list"></ul>
+        </div>
+        <div class="next" hidden><strong id="next-title"></strong><span id="next-text"></span></div>
+        <p class="note">A flag is a lead for a person to check, not proof that anyone did something wrong.</p>
+      </aside>
+    </form>
+
+    <div class="history">
+      <div class="history-head">
+        <h4>Previous responses</h4>
+        <button type="button" class="btn ghost small" id="clear-hist" hidden>Clear list</button>
+      </div>
+      <div class="table-scroll" id="hist-wrap" hidden>
+        <table class="hist">
+          <thead><tr><th>Check</th><th>Score</th><th>Verdict</th><th>Biggest signal</th></tr></thead>
+          <tbody id="hist-body"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="hist-empty">Your previous responses appear here so you can compare a normal session with an odd one.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="fb">AI-Based User Behavior Anomaly Detection</span>
+  <span>&copy; 2026 Rishitha</span>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/inputs.js"></script>
+<script src="../js/test.js"></script>
+</body>
+</html>

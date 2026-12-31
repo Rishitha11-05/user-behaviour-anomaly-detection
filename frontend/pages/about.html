@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | User Behavior Anomaly Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* big numbers stay on one line and fit their card */
+    .estat b { white-space: nowrap; overflow-wrap: normal; font-size: clamp(26px, 2.4vw, 34px); }
+  </style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="../index.html">User Behavior Anomaly Detection</a>
+  <div class="nav-links">
+    <a class="pill-link" href="../index.html">Home</a>
+    <a class="pill-link is-active" href="about.html">About</a>
+    <a class="pill-link" href="test.html">Test</a>
+    <a class="pill-link" href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<main>
+  <section id="about" class="section wrap about">
+    <h2>What this project is about</h2>
+    <div class="about-body">
+      <p>Employees need access to company accounts, files and data to do their jobs. Most of the time that access is used honestly. Sometimes an account is stolen, or a trusted person misuses it. A single login rarely looks wrong on its own. The details of the session do: when it happened, which device, where from, how many attempts failed, and how many files and how much data moved.</p>
+      <p>The system checks one login session at a time. You enter 9 details: login hour, device type, location change, failed logins, session length, files accessed, data transferred, privilege escalation and IP reputation. It compares them with what normal sessions look like. It returns a risk score from 0 to 100, plus a verdict from each of five trained models.</p>
+      <p>The models learned from 1,000,000 recorded login events from 20,000 users, where 8% were labelled as anomalies. They were then tested on 200,000 events they had never seen. Security analysts use the result to decide which sessions to review first.</p>
+      <p class="pull">Give it a login session, and it tells you whether that session is a risk or not.</p>
+    </div>
+  </section>
+
+  <section id="engine-info" class="section wrap">
+    <div class="engine-section">
+      <div class="engine-copy">
+        <h2>How the detection works</h2>
+        <p>Each login becomes one row of 9 details about the session. From the user&rsquo;s earlier logins, the system also works out 19 more signals, such as the user&rsquo;s usual file count, how far today differs from it, and whether the device or region is new. A Random Forest, which is many decision trees voting together, learns from logins already labelled as normal or anomaly.</p>
+        <p>Five models were trained on 800,000 labelled logins and compared on 200,000 new ones: Random Forest, Gradient Boosting, SVM, KNN and Isolation Forest. Random Forest and Gradient Boosting performed best. Isolation Forest, which learns without labels, was the weakest.</p>
+      </div>
+      <div class="engine-stats">
+        <div class="estat"><b>1,000,000</b><span>login events recorded</span></div>
+        <div class="estat"><b>20,000</b><span>users, about 50 logins each</span></div>
+        <div class="estat"><b>79,736</b><span>events labelled as anomalies (about 8%)</span></div>
+        <div class="estat"><b>365 days</b><span>of activity, January to December 2025</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="fb">AI-Based User Behavior Anomaly Detection</span>
+  <span>&copy; 2026 Rishitha</span>
+</footer>
+
+</body>
+</html>

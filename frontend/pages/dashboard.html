@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | InsiderGuard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,700;1,700&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+<header class="dash-top">
+  <a class="brand" href="../index.html">InsiderGuard</a>
+  <span id="api-status" class="status off">Checking API…</span>
+  <span class="spacer"></span>
+  <span class="muted">Signed in as <b id="who"></b></span>
+  <button class="btn ghost small" id="logout" type="button">Sign out</button>
+</header>
+
+<main class="section wrap">
+  <div class="analyzer" style="margin-top:0">
+    <div class="an-head">
+      <div>
+        <h3>Check one session</h3>
+        <p class="muted" style="font-size:16px;margin-top:6px">Pick an example or type your own values, then press Analyse.</p>
+      </div>
+      <span class="engine" id="engine"><i></i><span id="engine-text">Demo scoring engine</span></span>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Examples"></div>
+
+    <form id="analyze-form" class="an-grid" novalidate>
+      <div>
+        <div class="form-groups" id="form-groups"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="label-row">
+          <button type="button" class="btn" id="analyse">Analyse this session</button>
+          <button type="button" class="btn ghost" id="reset">Reset</button>
+        </div>
+      </div>
+
+      <aside class="result" aria-live="polite" aria-label="Result">
+        <svg class="gauge" viewBox="0 0 240 150" role="img" aria-label="Risk score gauge">
+          <path class="track" d="M20 130 A100 100 0 0 1 220 130"/>
+          <path class="bar" id="g-bar" d="M20 130 A100 100 0 0 1 220 130"/>
+          <text id="g-score" x="120" y="112" text-anchor="middle" font-size="54">–</text>
+          <text x="120" y="140" text-anchor="middle" font-size="14" style="font-family:var(--sans);font-weight:500">out of 100</text>
+        </svg>
+        <div class="verdict"><span class="badge idle" id="verdict">No result yet</span></div>
+        <p class="summary" id="summary"></p>
+        <div class="why">
+          <h4>What drove this score</h4>
+          <ul id="why-list"></ul>
+        </div>
+        <div class="next" hidden><strong id="next-title"></strong><span id="next-text"></span></div>
+        <p class="note">A flag is a lead for a person to check, not proof that anyone did something wrong.</p>
+      </aside>
+    </form>
+  </div>
+
+  <div class="dash-lower">
+    <section class="panel">
+      <h2>Recent checks</h2>
+      <ul id="history" class="plain"></ul>
+      <p class="muted" id="hist-empty">No checks yet. Analyse a session and it shows up here.</p>
+    </section>
+
+    <section class="panel" id="chat">
+      <h2>Ask</h2>
+      <div class="chat-log" aria-live="polite"></div>
+      <form class="chat-form"><input placeholder="e.g. why this score?" aria-label="Your question"><button class="btn small" type="submit">Send</button></form>
+    </section>
+  </div>
+</main>
+
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/inputs.js"></script>
+<script src="../js/chat.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>
